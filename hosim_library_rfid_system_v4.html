@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>광주대학교 호심기념도서관 · RFID 도서 위치 안내 시스템</title>
+  <style>
+    :root {
+      --navy: #142b52;
+      --navy-dark: #0e1e3a;
+      --blue: #1d63b8;
+      --blue-soft: #eef5ff;
+      --accent: #0f766e;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --border: #d6e0ee;
+      --text: #1e293b;
+      --muted: #5b6b82;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .top-bar {
+      background: var(--navy-dark);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      padding: 6px 20px;
+    }
+    .top-bar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-bar a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .top-bar a:hover { text-decoration: underline; }
+
+    header.main-header {
+      background: #ffffff;
+      border-bottom: 3px solid var(--blue);
+      padding: 14px 20px;
+      box-shadow: 0 2px 6px rgba(20, 43, 82, 0.06);
+    }
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-emblem {
+      background: var(--navy);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+      border-left: 4px solid var(--blue);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    header .sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .status-badges { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.75rem; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-info { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfd7f9; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-sim { background: #e0e7ff; color: #3730a3; }
+
+    nav.main-nav {
+      background: var(--navy);
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      box-shadow: 0 2px 6px rgba(14, 30, 58, 0.16);
+    }
+    .nav-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+      padding: 8px 16px;
+      overflow-x: auto;
+      align-items: center;
+    }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #dbeafe;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    .nav-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: #60a5fa;
+    }
+    .nav-ext {
+      margin-left: auto;
+      background: #fff;
+      color: var(--navy);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-ext:hover { background: var(--blue-soft); }
+
+    main {
+      max-width: 1260px;
+      margin: 18px auto 44px;
+      padding: 0 16px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(20, 43, 82, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.04rem;
+      color: var(--navy);
+      border-bottom: 2px solid var(--blue-soft);
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 860px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--blue-soft);
+      border: 1px solid #c7daf7;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat-box .s-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .stat-box .s-val { font-size: 1.25rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+    .stat-box .s-sub { font-size: 0.75rem; color: var(--blue); margin-top: 2px; }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    input[type="text"], input[type="password"], select, textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(29, 99, 184, 0.16);
+    }
+    .grow { flex: 1; min-width: 160px; }
+
+    button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #f8fafc; }
+    .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-primary:hover { background: var(--blue); border-color: var(--blue); }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-blue:hover { background: var(--navy); border-color: var(--navy); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 4px 8px; font-size: 0.78rem; }
+
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .info-box {
+      background: var(--blue-soft);
+      border: 1px solid #bfd7f9;
+      color: var(--navy);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    .table-wrap { overflow-x: auto; }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .zone-box {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      transition: 0.15s;
+    }
+    .zone-box.expected { border-color: var(--blue); background: var(--blue-soft); }
+    .zone-box.actual { border-color: #16a34a; background: #f0fdf4; }
+    .zone-box.misshelved { border-color: var(--danger); background: #fef2f2; }
+    .zone-box .z-id { font-weight: 800; font-size: 0.95rem; color: var(--navy); }
+    .zone-box .z-room { font-size: 0.74rem; color: var(--blue); font-weight: 700; margin-top: 2px; }
+    .zone-box .z-desc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .zone-box .z-tag { font-size: 0.74rem; margin-top: 6px; font-weight: 800; }
+
+    .detail-box {
+      border: 1px solid #bfd7f9;
+      background: #f9fbff;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.86rem;
+    }
+
+    #modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 30, 58, 0.48);
+      z-index: 900;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(14, 30, 58, 0.25);
+      border-top: 4px solid var(--blue);
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--navy); }
+    .modal-card p { margin: 0 0 16px; font-size: 0.88rem; color: var(--text); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; }
+    #toast.warn { background: var(--warn); }
+    #toast.danger { background: var(--danger); }
+    #toast.ok { background: var(--accent); }
+
+    footer {
+      background: var(--navy-dark);
+      color: #cbd5e1;
+      padding: 18px 20px;
+      font-size: 0.8rem;
+      margin-top: 32px;
+    }
+    .footer-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    footer a { color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <div>광주광역시 남구 효덕로 277 · 대표전화: 062-670-2126</div>
+      <div>
+        공식 홈페이지: <a href="https://klic.gwangju.ac.kr/" target="_blank" rel="noopener noreferrer">광주대학교 호심기념도서관 (klic.gwangju.ac.kr)</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="main-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-emblem">KWANGJU UNIV.<br>HOSIM LIBRARY</div>
+        <div>
+          <h1 id="site-title">광주대학교 호심기념도서관 · RFID 도서 위치 안내</h1>
+          <div class="sub">개인 연구·실험용 웹 프로토타입 (실제 시각 기준 기록 · 미구현 장비 기능은 모의/미연결로 구분)</div>
+        </div>
+      </div>
+      <div class="status-badges">
+        <span class="badge badge-info">저장소: 브라우저 localStorage</span>
+        <span class="badge badge-warn">클라우드 동기화: 미구현</span>
+        <span class="badge badge-warn">QR 카메라: 미구현(수동 선택)</span>
+        <span class="badge badge-info" id="current-clock">기준 시각 계산 중...</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav">
+    <div class="nav-inner">
+      <button type="button" class="nav-btn active" data-tab="user">이용자 화면</button>
+      <button type="button" class="nav-btn" data-tab="librarian">사서 화면</button>
+      <button type="button" class="nav-btn" data-tab="experiment">실험 화면 (Ground Truth 비교)</button>
+      <button type="button" class="nav-btn" data-tab="admin">관리자 화면</button>
+      <a class="nav-ext" href="https://klic.gwangju.ac.kr/" target="_blank" rel="noopener noreferrer">호심기념도서관 포털 ↗</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="info-box">
+      <strong>구현 범위 안내:</strong> 본 시스템은 광주대학교 호심기념도서관(<code>https://klic.gwangju.ac.kr/</code>) 도서 위치 안내 및 실험 기록을 위한 프로토타입입니다.
+      실제 RFID 리더기·QR 카메라·클라우드 서버·자율주행 로봇은 연동되지 않은 상태이며, 테스트용 모의 기능은 <strong>[모의]</strong>로 명시되어 있습니다. 초기 수록 도서(9권)와 서가 구역은 실험용 샘플 데이터입니다.
+    </div>
+
+    <!-- 1. 이용자 화면 -->
+    <section id="panel-user" class="panel active">
+      <div class="card">
+        <h2>도서 검색 및 서가 위치 안내</h2>
+        <div class="form-row">
+          <input type="text" id="user-search" class="grow" placeholder="도서명, 저자, 청구기호, UID, 구획 검색..." />
+          <select id="user-filter-state">
+            <option value="ALL">전체 상태</option>
+            <option value="NORMAL">기대 구획 확인 (NORMAL)</option>
+            <option value="MISSHELVED_SUSPECT">오배가 의심 (MISSHELVED)</option>
+            <option value="NO_HISTORY">점검 이력 없음</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>청구기호 / UID</th>
+                <th>도서명 / 저자</th>
+                <th>기대 구획</th>
+                <th>마지막 확인 구획</th>
+                <th>확인 시각 / 경과시간</th>
+                <th>상태 / 최신성</th>
+                <th>상세 · 지도</th>
+              </tr>
+            </thead>
+            <tbody id="user-book-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>도서 상세정보</h2>
+          <div id="book-detail-box" class="detail-box">
+            목록에서 도서를 선택하거나 <strong>[상세 · 지도]</strong>를 누르면 청구기호, 태그 UID, 기대 구획, 마지막 확인 시각 및 Ground Truth 비교 정보가 표시됩니다.
+          </div>
+        </div>
+        <div class="card">
+          <h2>서가 위치 안내 (구역 맵)</h2>
+          <div id="map-selected-info" class="notice" style="background:#f8fafc;border-color:var(--border);color:#334155;">
+            도서를 선택하면 기대 구획(파랑)과 마지막 확인 구획(초록/빨강)이 강조됩니다.
+          </div>
+          <div id="shelf-map-grid" class="map-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 사서 화면 -->
+    <section id="panel-librarian" class="panel">
+      <div class="notice">
+        <strong>사서 작업 안내:</strong> QR 카메라 스캔 기능은 미구현이므로 서가 구획을 드롭다운에서 선택한 뒤 [구획 확정]을 누르세요.
+        RFID 리더기(USB HID 키보드 입력 방식) 스캔 또는 수동 UID 입력으로 확인 이력을 기록할 수 있습니다.
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>1단계: 작업 서가 구획 확정 &amp; 실험 조건</h2>
+          <div class="form-row">
+            <label for="scan-zone-select"><strong>서가 구획:</strong></label>
+            <select id="scan-zone-select" class="grow"></select>
+            <button type="button" class="btn-primary" id="btn-confirm-zone">구획 확정</button>
+          </div>
+          <div style="font-size:0.86rem;margin-bottom:10px;">
+            확정된 구획: <strong id="confirmed-zone-label" style="color:var(--danger);">미지정</strong>
+          </div>
+          <div class="form-row">
+            <label for="cfg-distance">스캔 거리:</label>
+            <select id="cfg-distance">
+              <option value="5cm(예비시험)">5cm (예비시험 필요)</option>
+              <option value="10cm(지원장비)">10cm (지원 확인 시)</option>
+              <option value="실측 조정 거리">실측 가능 거리</option>
+            </select>
+            <label for="cfg-speed">이동 속도:</label>
+            <select id="cfg-speed">
+              <option value="느림">느림</option>
+              <option value="보통">보통</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cfg-thickness">도서 두께:</label>
+            <select id="cfg-thickness">
+              <option value="미지정">미지정</option>
+              <option value="얇음">얇음</option>
+              <option value="중간">중간</option>
+              <option value="두꺼움">두꺼움</option>
+            </select>
+            <label for="cfg-density">밀집도:</label>
+            <select id="cfg-density">
+              <option value="미지정">미지정</option>
+              <option value="낮음">낮음</option>
+              <option value="높음">높음</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2단계: RFID UID 스캔 및 확인 이력 기록</h2>
+          <form id="uid-scan-form">
+            <div class="form-row">
+              <input type="text" id="rfid-uid-input" class="grow" placeholder="UID 스캔 또는 입력 후 Enter (예: E004010006)" autocomplete="off" />
+              <button type="submit" class="btn-accent">확인 이력 기록</button>
+            </div>
+          </form>
+          <div class="form-row" style="margin-top:12px;">
+            <button type="button" class="btn-warn btn-sm" id="btn-sim-shelf">[모의 기능] 선택 구획 샘플 도서 일괄 스캔</button>
+            <button type="button" class="btn-sm" id="btn-sim-robot">[모의 기능] 로봇 이벤트 전송</button>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">
+            * 실제 장비 연결 전 테스트를 위한 모의 기능은 <code>isSimulation: true</code>로 기록됩니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>RFID 확인 이력 (실제 입력 · 모의 기능 구분)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>기록 ID</th>
+                <th>확인 시각</th>
+                <th>구분</th>
+                <th>UID / 도서명</th>
+                <th>확인 구획</th>
+                <th>판정 상태</th>
+                <th>실험 조건</th>
+              </tr>
+            </thead>
+            <tbody id="recent-scan-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 실험 화면 -->
+    <section id="panel-experiment" class="panel">
+      <div class="card">
+        <h2>Ground Truth(실제 위치) vs RFID 인식 결과 비교 요약</h2>
+        <div class="grid-3" id="exp-summary-cards"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>실제 확인 위치 (Ground Truth) 기록</h2>
+          <div class="form-row">
+            <select id="gt-book-select" class="grow"></select>
+            <select id="gt-round-select">
+              <option value="최초">최초</option>
+              <option value="6h">6시간</option>
+              <option value="24h">24시간</option>
+              <option value="72h">72시간</option>
+              <option value="7d">7일</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <select id="gt-zone-select" class="grow"></select>
+            <input type="text" id="gt-note" placeholder="비고 (예: 육안 확인 완료)" />
+            <button type="button" class="btn-blue" id="btn-save-gt">실제 위치 저장</button>
+          </div>
+          <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+            <table>
+              <thead><tr><th>회차</th><th>도서</th><th>실제 위치</th><th>확인 시각</th></tr></thead>
+              <tbody id="gt-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>도서별 Ground Truth vs 최근 RFID 인식 대조</h2>
+          <div class="form-row">
+            <label><input type="checkbox" id="exp-exclude-sim" /> 모의 스캔 제외 (실제 입력만 비교)</label>
+          </div>
+          <div class="table-wrap" style="max-height:300px;overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>도서</th>
+                  <th>기대 구획</th>
+                  <th>최근 RFID 구획</th>
+                  <th>최근 Ground Truth</th>
+                  <th>일치 판정</th>
+                </tr>
+              </thead>
+              <tbody id="exp-compare-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 관리자 화면 -->
+    <section id="panel-admin" class="panel">
+      <div id="admin-lock-box" class="card" style="max-width:420px;margin:20px auto;text-align:center;">
+        <h2>관리자 인증 (시제품 PIN)</h2>
+        <p style="font-size:0.84rem;color:var(--muted);">* 연구용 시제품 접근 제한용 기본 PIN: <code>1234</code></p>
+        <div class="form-row" style="justify-content:center;">
+          <input type="password" id="admin-pin-input" placeholder="PIN 입력" />
+          <button type="button" class="btn-primary" id="btn-unlock-admin">열기</button>
+        </div>
+      </div>
+
+      <div id="admin-content" style="display:none;">
+        <div class="card">
+          <h2>데이터 백업 · 복원 · CSV 내보내기 · 전체 초기화</h2>
+          <div class="form-row">
+            <button type="button" class="btn-primary" id="btn-export-json">JSON 백업 (Ground Truth 포함)</button>
+            <label class="nav-btn" style="border:1px solid var(--border);color:var(--text);">
+              JSON 복원 <input type="file" id="import-json-input" accept=".json" style="display:none;" />
+            </label>
+            <button type="button" class="btn-accent" id="btn-export-history-csv">스캔 이력 CSV</button>
+            <button type="button" class="btn-accent" id="btn-export-gt-csv">Ground Truth CSV</button>
+            <button type="button" class="btn-danger" id="btn-restore-all">전체 초기화</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>도서 정보 편집 / 추가 (현재 <span id="book-count">0</span>권)</h2>
+            <div class="form-row">
+              <input type="text" id="new-book-uid" placeholder="태그 UID (예: E004010010)" class="grow" />
+              <input type="text" id="new-book-call" placeholder="청구기호 (예: 025.3)" />
+            </div>
+            <div class="form-row">
+              <input type="text" id="new-book-title" placeholder="도서명" class="grow" />
+              <input type="text" id="new-book-author" placeholder="저자" />
+            </div>
+            <div class="form-row">
+              <select id="new-book-zone" class="grow"></select>
+              <button type="button" class="btn-primary" id="btn-add-book">도서 저장</button>
+            </div>
+            <div class="table-wrap" style="max-height:220px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>UID</th><th>도서명</th><th>기대 구획</th><th>삭제</th></tr></thead>
+                <tbody id="admin-book-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>서가 구역 정보 편집 / 추가 (현재 <span id="zone-count">0</span>구역)</h2>
+            <div class="form-row">
+              <input type="text" id="new-zone-id" placeholder="구획 코드 (예: A-06)" />
+              <input type="text" id="new-zone-room" placeholder="자료실명" class="grow" />
+            </div>
+            <div class="form-row">
+              <input type="text" id="new-zone-desc" placeholder="주제/설명 (예: 500 자연과학)" class="grow" />
+              <button type="button" class="btn-blue" id="btn-add-zone">서가 저장</button>
+            </div>
+            <div class="table-wrap" style="max-height:220px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>구획</th><th>자료실</th><th>설명</th><th>삭제</th></tr></thead>
+                <tbody id="admin-zone-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>광주대학교 호심기념도서관</strong> · 광주광역시 남구 효덕로 277 · 대표전화: 062-670-2126
+      </div>
+      <div>
+        포털: <a href="https://klic.gwangju.ac.kr/" target="_blank" rel="noopener noreferrer">https://klic.gwangju.ac.kr/</a> ·
+        본 페이지는 개인 연구·실험용 시제품입니다.
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="modal-title">확인</h3>
+      <p id="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel-btn">취소</button>
+        <button type="button" class="btn-danger" id="modal-confirm-btn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        books: 'gju_hosim_rfid_books_v4',
+        zones: 'gju_hosim_rfid_zones_v4',
+        history: 'gju_hosim_rfid_history_v4',
+        groundTruth: 'gju_hosim_rfid_gt_v4'
+      };
+
+      const DEFAULT_ZONES = [
+        { zoneId: 'A-01', room: '호심기념도서관 자료실(샘플)', desc: '000 총류 · 문헌정보' },
+        { zoneId: 'A-02', room: '호심기념도서관 자료실(샘플)', desc: '100 철학 · 심리' },
+        { zoneId: 'A-03', room: '호심기념도서관 자료실(샘플)', desc: '300 사회과학' },
+        { zoneId: 'A-04', room: '호심기념도서관 자료실(샘플)', desc: '800 문학' },
+        { zoneId: 'A-05', room: '호심기념도서관 자료실(샘플)', desc: '900 역사' },
+        { zoneId: 'TEMP-01', room: '호심기념도서관 자료실(샘플)', desc: '임시 구역 (반납대·북트럭)' }
+      ];
+
+      const DEFAULT_BOOKS = [
+        { uid: 'E004010001', callNumber: '020.4 ㄱ12ㄷ', title: '도서관과 정보사회', author: '김도현', expectedZone: 'A-01' },
+        { uid: 'E004010002', callNumber: '025.3 ㄴ34ㅁ', title: '문헌정보학의 이해', author: '박지영', expectedZone: 'A-01' },
+        { uid: 'E004010003', callNumber: '180 ㅂ56ㅅ', title: '인문적 사유와 질문', author: '이철수', expectedZone: 'A-02' },
+        { uid: 'E004010004', callNumber: '320.1 ㅅ78ㅈ', title: '현대 행정학 개론', author: '정민수', expectedZone: 'A-03' },
+        { uid: 'E004010005', callNumber: '330 ㅇ90ㅎ', title: '데이터 기반 사회분석', author: '최수진', expectedZone: 'A-03' },
+        { uid: 'E004010006', callNumber: '813.6 ㄱ11ㅅ', title: '채식주의자 (샘플)', author: '한강', expectedZone: 'A-04' },
+        { uid: 'E004010007', callNumber: '813.7 ㄴ22ㅂ', title: '소년이 온다 (샘플)', author: '한강', expectedZone: 'A-04' },
+        { uid: 'E004010008', callNumber: '843 ㄷ33ㅁ', title: '1984 (샘플)', author: '조지 오웰', expectedZone: 'A-04' },
+        { uid: 'E004010009', callNumber: '911 ㄹ44ㅅ', title: '한국근현대사 입문', author: '윤태호', expectedZone: 'A-05' }
+      ];
+
+      const memFallback = {};
+      let zonesDB = [];
+      let booksDB = [];
+      let historyDB = [];
+      let groundTruthDB = [];
+      let confirmedScanZone = '';
+      let adminUnlocked = false;
+      let selectedBookUid = null;
+      let pendingModalAction = null;
+      let toastTimer = null;
+
+      function cloneData(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function readStorage(key) {
+        try {
+          if (window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(memFallback, key) ? memFallback[key] : null;
+      }
+
+      function writeStorage(key, value) {
+        memFallback[key] = value;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, value);
+          }
+        } catch (e) {}
+      }
+
+      function removeStorage(key) {
+        delete memFallback[key];
+        try {
+          if (window.localStorage) {
+            window.localStorage.removeItem(key);
+          }
+        } catch (e) {}
+      }
+
+      function generateUniqueId(prefix) {
+        const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
+        return `${prefix}-${Date.now()}-${rand}`;
+      }
+
+      function formatNowIso() {
+        return new Date().toISOString();
+      }
+
+      function formatDateTime(isoStr) {
+        if (!isoStr) return '-';
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return isoStr;
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function getFreshnessInfo(isoStr) {
+        if (!isoStr) return { label: '이력 없음', ageText: '-', cls: 'badge-warn' };
+        const diffMs = Date.now() - new Date(isoStr).getTime();
+        const diffMin = Math.max(0, Math.floor(diffMs / 60000));
+        const diffHr = diffMin / 60;
+        let ageText = diffMin < 60 ? `${diffMin}분 전` : `${diffHr.toFixed(1)}시간 전`;
+        if (diffHr >= 24) ageText = `${(diffHr / 24).toFixed(1)}일 전`;
+
+        if (diffHr <= 6) return { label: '최근 확인 (6h 이내)', ageText, cls: 'badge-ok' };
+        if (diffHr <= 24) return { label: '확인 이력 있음 (6~24h)', ageText, cls: 'badge-info' };
+        if (diffHr <= 72) return { label: '시간 경과 (24~72h)', ageText, cls: 'badge-warn' };
+        return { label: '오래된 이력 (72h 초과)', ageText, cls: 'badge-danger' };
+      }
+
+      function showToast(msg, type = 'ok') {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = `show ${type}`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = ''; }, 2400);
+      }
+
+      function openModal(title, message, onConfirm) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-message').textContent = message;
+        pendingModalAction = onConfirm;
+        document.getElementById('modal-backdrop').classList.add('open');
+      }
+
+      function closeModal() {
+        pendingModalAction = null;
+        document.getElementById('modal-backdrop').classList.remove('open');
+      }
+
+      function loadData() {
+        try {
+          const zRaw = readStorage(STORAGE_KEYS.zones);
+          const bRaw = readStorage(STORAGE_KEYS.books);
+          const hRaw = readStorage(STORAGE_KEYS.history);
+          const gRaw = readStorage(STORAGE_KEYS.groundTruth);
+          zonesDB = zRaw ? JSON.parse(zRaw) : cloneData(DEFAULT_ZONES);
+          booksDB = bRaw ? JSON.parse(bRaw) : cloneData(DEFAULT_BOOKS);
+          historyDB = hRaw ? JSON.parse(hRaw) : [];
+          groundTruthDB = gRaw ? JSON.parse(gRaw) : [];
+        } catch (e) {
+          zonesDB = cloneData(DEFAULT_ZONES);
+          booksDB = cloneData(DEFAULT_BOOKS);
+          historyDB = [];
+          groundTruthDB = [];
+        }
+      }
+
+      function saveData() {
+        writeStorage(STORAGE_KEYS.zones, JSON.stringify(zonesDB));
+        writeStorage(STORAGE_KEYS.books, JSON.stringify(booksDB));
+        writeStorage(STORAGE_KEYS.history, JSON.stringify(historyDB));
+        writeStorage(STORAGE_KEYS.groundTruth, JSON.stringify(groundTruthDB));
+      }
+
+      function updateClock() {
+        const el = document.getElementById('current-clock');
+        if (el) el.textContent = `현재 시각: ${formatDateTime(formatNowIso())}`;
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        document.querySelectorAll('.panel').forEach(panel => {
+          panel.classList.toggle('active', panel.id === `panel-${tab}`);
+        });
+        if (tab === 'librarian') {
+          const inp = document.getElementById('rfid-uid-input');
+          if (inp) setTimeout(() => inp.focus(), 30);
+        }
+        renderAll();
+      }
+
+      function getLatestScanByUid(uid, excludeSimulation = false) {
+        for (let i = historyDB.length - 1; i >= 0; i--) {
+          const item = historyDB[i];
+          if (item.uid === uid) {
+            if (excludeSimulation && item.isSimulation) continue;
+            return item;
+          }
+        }
+        return null;
+      }
+
+      function getLatestGtByUid(uid) {
+        for (let i = groundTruthDB.length - 1; i >= 0; i--) {
+          if (groundTruthDB[i].uid === uid) return groundTruthDB[i];
+        }
+        return null;
+      }
+
+      function populateSelects() {
+        const zoneOptions = zonesDB.map(z => `<option value="${z.zoneId}">${z.zoneId} (${z.desc})</option>`).join('');
+        ['scan-zone-select', 'gt-zone-select', 'new-book-zone'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            const prev = el.value;
+            el.innerHTML = zoneOptions;
+            if (prev && zonesDB.some(z => z.zoneId === prev)) el.value = prev;
+          }
+        });
+        const gtBook = document.getElementById('gt-book-select');
+        if (gtBook) {
+          const prevBook = gtBook.value;
+          gtBook.innerHTML = booksDB.map(b => `<option value="${b.uid}">${b.title} (${b.uid})</option>`).join('');
+          if (prevBook && booksDB.some(b => b.uid === prevBook)) gtBook.value = prevBook;
+        }
+      }
+
+      function renderUserBooks() {
+        const q = (document.getElementById('user-search').value || '').trim().toLowerCase();
+        const filterState = document.getElementById('user-filter-state').value;
+        const tbody = document.getElementById('user-book-tbody');
+        if (!tbody) return;
+
+        const rows = booksDB.map(b => {
+          const last = getLatestScanByUid(b.uid, false);
+          let state = 'NO_HISTORY';
+          if (last) {
+            state = last.assignedZone === b.expectedZone ? 'NORMAL' : 'MISSHELVED_SUSPECT';
+          }
+          return { book: b, last, state };
+        }).filter(({ book, last, state }) => {
+          if (filterState !== 'ALL' && state !== filterState) return false;
+          if (!q) return true;
+          return [book.title, book.author, book.callNumber, book.uid, book.expectedZone, last ? last.assignedZone : '']
+            .some(v => (v || '').toLowerCase().includes(q));
+        });
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">검색 결과가 없습니다.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(({ book, last, state }) => {
+          const fresh = getFreshnessInfo(last ? last.readAt : null);
+          const stateBadge = state === 'NORMAL'
+            ? '<span class="badge badge-ok">기대 구획 확인</span>'
+            : state === 'MISSHELVED_SUSPECT'
+              ? '<span class="badge badge-danger">오배가 의심</span>'
+              : '<span class="badge badge-warn">점검 이력 없음</span>';
+          const simMark = last && last.isSimulation ? ' <span class="badge badge-sim">모의</span>' : '';
+          return `
+            <tr>
+              <td><strong>${book.callNumber}</strong><br><span style="font-size:0.75rem;color:var(--muted);">${book.uid}</span></td>
+              <td><strong>${book.title}</strong><br><span style="font-size:0.79rem;color:var(--muted);">${book.author}</span></td>
+              <td>${book.expectedZone}</td>
+              <td>${last ? last.assignedZone : '-'}${simMark}</td>
+              <td>${last ? formatDateTime(last.readAt) : '-'}<br><span style="font-size:0.77rem;color:var(--muted);">${fresh.ageText}</span></td>
+              <td>${stateBadge}<br><span class="badge ${fresh.cls}" style="margin-top:3px;">${fresh.label}</span></td>
+              <td><button type="button" class="btn-sm btn-blue js-select-book" data-uid="${book.uid}">상세 · 지도</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderBookDetail() {
+        const box = document.getElementById('book-detail-box');
+        if (!box) return;
+        const book = selectedBookUid ? booksDB.find(b => b.uid === selectedBookUid) : null;
+        if (!book) {
+          box.innerHTML = '목록에서 도서를 선택하거나 <strong>[상세 · 지도]</strong>를 누르면 청구기호, 태그 UID, 기대 구획, 마지막 확인 시각 및 Ground Truth 비교 정보가 표시됩니다.';
+          return;
+        }
+        const last = getLatestScanByUid(book.uid, false);
+        const gt = getLatestGtByUid(book.uid);
+        const fresh = getFreshnessInfo(last ? last.readAt : null);
+
+        box.innerHTML = `
+          <div style="font-size:0.98rem;font-weight:800;color:var(--navy);margin-bottom:6px;">${book.title}</div>
+          <div><strong>저자:</strong> ${book.author} · <strong>청구기호:</strong> ${book.callNumber}</div>
+          <div><strong>태그 UID:</strong> <code>${book.uid}</code></div>
+          <div><strong>기대 구획:</strong> ${book.expectedZone}</div>
+          <div><strong>마지막 RFID 확인:</strong> ${last ? `${last.assignedZone} (${formatDateTime(last.readAt)}, ${fresh.ageText})` : '이력 없음'} ${last && last.isSimulation ? '[모의]' : ''}</div>
+          <div><strong>최근 Ground Truth(실제 위치):</strong> ${gt ? `${gt.actualZone} (${gt.checkRound}, ${formatDateTime(gt.verifiedAt)})` : '기록 없음'}</div>
+        `;
+      }
+
+      function renderShelfMap() {
+        const grid = document.getElementById('shelf-map-grid');
+        const info = document.getElementById('map-selected-info');
+        if (!grid || !info) return;
+
+        const book = selectedBookUid ? booksDB.find(b => b.uid === selectedBookUid) : null;
+        const last = book ? getLatestScanByUid(book.uid, false) : null;
+
+        if (book) {
+          const statusText = !last
+            ? '아직 스캔 이력이 없습니다.'
+            : last.assignedZone === book.expectedZone
+              ? `기대 구획(${book.expectedZone})에서 정상 확인되었습니다.`
+              : `기대 구획(${book.expectedZone})과 다른 구획(${last.assignedZone})에서 확인되었습니다 (오배가 의심).`;
+          info.innerHTML = `<strong>${book.title}</strong> (${book.callNumber}) — ${statusText}`;
+        }
+
+        grid.innerHTML = zonesDB.map(z => {
+          let cls = 'zone-box';
+          let tag = '';
+          if (book) {
+            const isExp = z.zoneId === book.expectedZone;
+            const isAct = last && z.zoneId === last.assignedZone;
+            if (isExp && isAct) { cls += ' actual'; tag = '기대 & 확인 위치 일치'; }
+            else if (isExp) { cls += ' expected'; tag = '기대 구획 (청구기호)'; }
+            else if (isAct) { cls += ' misshelved'; tag = '마지막 확인 위치 (오배가 의심)'; }
+          }
+          return `
+            <div class="${cls}">
+              <div class="z-id">${z.zoneId}</div>
+              <div class="z-room">${z.room}</div>
+              <div class="z-desc">${z.desc}</div>
+              ${tag ? `<div class="z-tag">${tag}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function confirmScanZone() {
+        const sel = document.getElementById('scan-zone-select').value;
+        if (!sel) return;
+        confirmedScanZone = sel;
+        const label = document.getElementById('confirmed-zone-label');
+        label.textContent = confirmedScanZone;
+        label.style.color = 'var(--accent)';
+        showToast(`작업 서가 구획이 ${confirmedScanZone}(으)로 확정되었습니다.`, 'ok');
+        const inp = document.getElementById('rfid-uid-input');
+        if (inp) inp.focus();
+      }
+
+      function processBookScan(uid, options = {}) {
+        const cleanUid = (uid || '').trim().toUpperCase();
+        if (!cleanUid) return;
+        if (!confirmedScanZone) {
+          showToast('먼저 서가 구획을 선택하고 [구획 확정]을 눌러 주세요.', 'warn');
+          return;
+        }
+        const book = booksDB.find(b => b.uid.toUpperCase() === cleanUid);
+        const status = !book
+          ? 'UNMAPPED_UID'
+          : (book.expectedZone === confirmedScanZone ? 'NORMAL' : 'MISSHELVED_SUSPECT');
+
+        const record = {
+          eventId: generateUniqueId('EVT'),
+          uid: cleanUid,
+          title: book ? book.title : '(미등록 태그)',
+          expectedZone: book ? book.expectedZone : '-',
+          assignedZone: confirmedScanZone,
+          readAt: formatNowIso(),
+          sourceType: options.sourceType || 'HANDHELD_TEST',
+          isSimulation: Boolean(options.isSimulation),
+          configDistance: document.getElementById('cfg-distance').value,
+          configSpeed: document.getElementById('cfg-speed').value,
+          configThickness: document.getElementById('cfg-thickness').value,
+          configDensity: document.getElementById('cfg-density').value,
+          status
+        };
+        historyDB.push(record);
+        saveData();
+        renderAll();
+        showToast(`[${record.status}] ${record.title} → ${confirmedScanZone}`, status === 'MISSHELVED_SUSPECT' ? 'danger' : 'ok');
+      }
+
+      function runSimulatedShelfScan() {
+        if (!confirmedScanZone) {
+          showToast('먼저 구획을 확정해 주세요.', 'warn');
+          return;
+        }
+        const targets = booksDB.filter(b => b.expectedZone === confirmedScanZone);
+        if (targets.length === 0) {
+          showToast('선택 구획에 등록된 샘플 도서가 없습니다.', 'warn');
+          return;
+        }
+        targets.forEach(b => processBookScan(b.uid, { sourceType: 'SIMULATED_BATCH', isSimulation: true }));
+        showToast(`[모의 기능] ${confirmedScanZone} 구획 도서 ${targets.length}권 기록 완료`, 'ok');
+      }
+
+      function simulateRobotEvent() {
+        if (!confirmedScanZone) {
+          showToast('먼저 구획을 확정해 주세요.', 'warn');
+          return;
+        }
+        const sample = booksDB[Math.floor(Math.random() * booksDB.length)];
+        if (!sample) return;
+        processBookScan(sample.uid, { sourceType: 'ROBOT_SIMULATION', isSimulation: true });
+      }
+
+      function renderRecentScans() {
+        const tbody = document.getElementById('recent-scan-tbody');
+        if (!tbody) return;
+        const list = [...historyDB].reverse().slice(0, 30);
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">아직 확인 이력이 없습니다.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(r => `
+          <tr>
+            <td style="font-size:0.74rem;">${r.eventId}</td>
+            <td>${formatDateTime(r.readAt)}</td>
+            <td>${r.isSimulation ? '<span class="badge badge-sim">모의</span>' : '<span class="badge badge-info">입력</span>'}<br><span style="font-size:0.72rem;color:var(--muted);">${r.sourceType}</span></td>
+            <td><strong>${r.title}</strong><br><span style="font-size:0.74rem;color:var(--muted);">${r.uid}</span></td>
+            <td>${r.assignedZone}</td>
+            <td>${r.status}</td>
+            <td style="font-size:0.75rem;">${r.configDistance} / ${r.configSpeed} / ${r.configThickness} / ${r.configDensity}</td>
+          </tr>
+        `).join('');
+      }
+
+      function saveGroundTruth() {
+        const uid = document.getElementById('gt-book-select').value;
+        const round = document.getElementById('gt-round-select').value;
+        const actualZone = document.getElementById('gt-zone-select').value;
+        const note = document.getElementById('gt-note').value.trim();
+        const book = booksDB.find(b => b.uid === uid);
+        if (!book) return;
+        groundTruthDB.push({
+          gtId: generateUniqueId('GT'),
+          uid,
+          title: book.title,
+          checkRound: round,
+          actualZone,
+          verifiedAt: formatNowIso(),
+          note
+        });
+        saveData();
+        document.getElementById('gt-note').value = '';
+        renderExperimentComparison();
+        renderBookDetail();
+        showToast(`[${round}] 실제 위치(${actualZone}) 기록 완료`, 'ok');
+      }
+
+      function renderExperimentComparison() {
+        const excludeSim = Boolean(document.getElementById('exp-exclude-sim')?.checked);
+        const gtTbody = document.getElementById('gt-tbody');
+        const compTbody = document.getElementById('exp-compare-tbody');
+        const sumCards = document.getElementById('exp-summary-cards');
+
+        if (gtTbody) {
+          gtTbody.innerHTML = [...groundTruthDB].reverse().map(g => `
+            <tr>
+              <td>${g.checkRound}</td>
+              <td>${g.title}</td>
+              <td>${g.actualZone}</td>
+              <td style="font-size:0.74rem;">${formatDateTime(g.verifiedAt)}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Ground Truth 기록 없음</td></tr>';
+        }
+
+        let comparedCount = 0;
+        let matchCount = 0;
+
+        const compRows = booksDB.map(b => {
+          const rfidLast = getLatestScanByUid(b.uid, excludeSim);
+          const gtLast = getLatestGtByUid(b.uid);
+          let verdictHtml = '<span class="badge badge-warn">비교 대기</span>';
+          if (rfidLast && gtLast) {
+            comparedCount += 1;
+            if (rfidLast.assignedZone === gtLast.actualZone) {
+              matchCount += 1;
+              verdictHtml = '<span class="badge badge-ok">일치</span>';
+            } else {
+              verdictHtml = '<span class="badge badge-danger">불일치</span>';
+            }
+          }
+          return `
+            <tr>
+              <td><strong>${b.title}</strong><br><span style="font-size:0.74rem;color:var(--muted);">${b.uid}</span></td>
+              <td>${b.expectedZone}</td>
+              <td>${rfidLast ? `${rfidLast.assignedZone}${rfidLast.isSimulation ? ' (모의)' : ''}` : '-'}</td>
+              <td>${gtLast ? `${gtLast.actualZone} (${gtLast.checkRound})` : '-'}</td>
+              <td>${verdictHtml}</td>
+            </tr>
+          `;
+        }).join('');
+
+        if (compTbody) {
+          compTbody.innerHTML = compRows || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">도서 없음</td></tr>';
+        }
+
+        if (sumCards) {
+          const rate = comparedCount > 0 ? `${((matchCount / comparedCount) * 100).toFixed(1)}%` : '-';
+          sumCards.innerHTML = `
+            <div class="stat-box">
+              <div class="s-label">Ground Truth 기록 건수</div>
+              <div class="s-val">${groundTruthDB.length}건</div>
+              <div class="s-sub">전체 스캔 이력: ${historyDB.length}건</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-label">RFID vs Ground Truth 비교 대상</div>
+              <div class="s-val">${comparedCount}권</div>
+              <div class="s-sub">${excludeSim ? '실제 입력만 기준' : '전체 스캔 기준'}</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-label">실제 위치 일치율 (단순 비교)</div>
+              <div class="s-val">${rate}</div>
+              <div class="s-sub">일치 ${matchCount} / 비교 ${comparedCount}권</div>
+            </div>
+          `;
+        }
+      }
+
+      function unlockAdmin() {
+        const pin = document.getElementById('admin-pin-input').value;
+        if (pin === '1234') {
+          adminUnlocked = true;
+          document.getElementById('admin-lock-box').style.display = 'none';
+          document.getElementById('admin-content').style.display = 'block';
+          renderAdmin();
+        } else {
+          showToast('PIN 번호가 일치하지 않습니다.', 'danger');
+        }
+      }
+
+      function addBook() {
+        const uid = document.getElementById('new-book-uid').value.trim().toUpperCase();
+        const callNumber = document.getElementById('new-book-call').value.trim();
+        const title = document.getElementById('new-book-title').value.trim();
+        const author = document.getElementById('new-book-author').value.trim();
+        const expectedZone = document.getElementById('new-book-zone').value;
+        if (!uid || !title) {
+          showToast('UID와 도서명은 필수입니다.', 'warn');
+          return;
+        }
+        if (booksDB.some(b => b.uid === uid)) {
+          showToast('이미 등록된 UID입니다.', 'warn');
+          return;
+        }
+        booksDB.push({ uid, callNumber: callNumber || '-', title, author: author || '-', expectedZone });
+        saveData();
+        document.getElementById('new-book-uid').value = '';
+        document.getElementById('new-book-call').value = '';
+        document.getElementById('new-book-title').value = '';
+        document.getElementById('new-book-author').value = '';
+        renderAll();
+        showToast('도서 정보가 저장되었습니다.', 'ok');
+      }
+
+      function deleteBook(uid) {
+        booksDB = booksDB.filter(b => b.uid !== uid);
+        if (selectedBookUid === uid) selectedBookUid = null;
+        saveData();
+        renderAll();
+        showToast('도서가 삭제되었습니다.', 'warn');
+      }
+
+      function addZone() {
+        const zoneId = document.getElementById('new-zone-id').value.trim().toUpperCase();
+        const room = document.getElementById('new-zone-room').value.trim() || '호심기념도서관 자료실';
+        const desc = document.getElementById('new-zone-desc').value.trim() || '서가 구역';
+        if (!zoneId) {
+          showToast('구획 코드를 입력해 주세요.', 'warn');
+          return;
+        }
+        if (zonesDB.some(z => z.zoneId === zoneId)) {
+          showToast('이미 존재하는 구획 코드입니다.', 'warn');
+          return;
+        }
+        zonesDB.push({ zoneId, room, desc });
+        saveData();
+        document.getElementById('new-zone-id').value = '';
+        document.getElementById('new-zone-room').value = '';
+        document.getElementById('new-zone-desc').value = '';
+        renderAll();
+        showToast('서가 구역 정보가 저장되었습니다.', 'ok');
+      }
+
+      function deleteZone(zoneId) {
+        zonesDB = zonesDB.filter(z => z.zoneId !== zoneId);
+        if (confirmedScanZone === zoneId) {
+          confirmedScanZone = '';
+          const label = document.getElementById('confirmed-zone-label');
+          if (label) {
+            label.textContent = '미지정';
+            label.style.color = 'var(--danger)';
+          }
+        }
+        saveData();
+        renderAll();
+        showToast('서가 구역이 삭제되었습니다.', 'warn');
+      }
+
+      function renderAdmin() {
+        if (!adminUnlocked) return;
+        document.getElementById('book-count').textContent = booksDB.length;
+        document.getElementById('zone-count').textContent = zonesDB.length;
+
+        document.getElementById('admin-book-tbody').innerHTML = booksDB.map(b => `
+          <tr>
+            <td style="font-size:0.76rem;">${b.uid}</td>
+            <td>${b.title}</td>
+            <td>${b.expectedZone}</td>
+            <td><button type="button" class="btn-danger btn-sm js-del-book" data-uid="${b.uid}">삭제</button></td>
+          </tr>
+        `).join('');
+
+        document.getElementById('admin-zone-tbody').innerHTML = zonesDB.map(z => `
+          <tr>
+            <td><strong>${z.zoneId}</strong></td>
+            <td>${z.room}</td>
+            <td>${z.desc}</td>
+            <td><button type="button" class="btn-danger btn-sm js-del-zone" data-zone="${z.zoneId}">삭제</button></td>
+          </tr>
+        `).join('');
+      }
+
+      function downloadFile(filename, content, mime) {
+        try {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (e) {
+          showToast('다운로드 환경에서 파일 저장이 제한되었습니다.', 'warn');
+        }
+      }
+
+      function exportAllJson() {
+        const payload = {
+          exportedAt: formatNowIso(),
+          library: '광주대학교 호심기념도서관',
+          portalUrl: 'https://klic.gwangju.ac.kr/',
+          zonesDB,
+          booksDB,
+          historyDB,
+          groundTruthDB
+        };
+        downloadFile(`hosim_rfid_backup_${Date.now()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+        showToast('JSON 백업(Ground Truth 포함) 완료', 'ok');
+      }
+
+      function importAllJson(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (Array.isArray(data.zonesDB)) zonesDB = data.zonesDB;
+            if (Array.isArray(data.booksDB)) booksDB = data.booksDB;
+            if (Array.isArray(data.historyDB)) historyDB = data.historyDB;
+            if (Array.isArray(data.groundTruthDB)) groundTruthDB = data.groundTruthDB;
+            saveData();
+            renderAll();
+            showToast('JSON 데이터 복원 완료', 'ok');
+          } catch (err) {
+            showToast('올바른 JSON 파일이 아닙니다.', 'danger');
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      }
+
+      function csvEscape(v) {
+        return `"${String(v ?? '').replace(/"/g, '""')}"`;
+      }
+
+      function exportHistoryCsv() {
+        const headers = ['eventId','readAt','sourceType','isSimulation','uid','title','expectedZone','assignedZone','status','configDistance','configSpeed','configThickness','configDensity'];
+        const lines = [headers.join(',')];
+        historyDB.forEach(r => lines.push(headers.map(h => csvEscape(r[h])).join(',')));
+        downloadFile(`hosim_rfid_scan_history_${Date.now()}.csv`, '﻿' + lines.join('
+'), 'text/csv;charset=utf-8;');
+      }
+
+      function exportGroundTruthCsv() {
+        const headers = ['gtId','verifiedAt','checkRound','uid','title','actualZone','note'];
+        const lines = [headers.join(',')];
+        groundTruthDB.forEach(g => lines.push(headers.map(h => csvEscape(g[h])).join(',')));
+        downloadFile(`hosim_rfid_ground_truth_${Date.now()}.csv`, '﻿' + lines.join('
+'), 'text/csv;charset=utf-8;');
+      }
+
+      function askRestoreAllData() {
+        openModal(
+          '전체 데이터 초기화',
+          '도서, 서가, RFID 확인 이력, Ground Truth 기록이 모두 초기화됩니다. 계속하시겠습니까?',
+          () => {
+            Object.values(STORAGE_KEYS).forEach(k => removeStorage(k));
+            zonesDB = cloneData(DEFAULT_ZONES);
+            booksDB = cloneData(DEFAULT_BOOKS);
+            historyDB = [];
+            groundTruthDB = [];
+            confirmedScanZone = '';
+            selectedBookUid = null;
+            const label = document.getElementById('confirmed-zone-label');
+            if (label) {
+              label.textContent = '미지정';
+              label.style.color = 'var(--danger)';
+            }
+            saveData();
+            renderAll();
+            showToast('모든 데이터가 초기화되었습니다.', 'ok');
+          }
+        );
+      }
+
+      function renderAll() {
+        populateSelects();
+        renderUserBooks();
+        renderBookDetail();
+        renderShelfMap();
+        renderRecentScans();
+        renderExperimentComparison();
+        renderAdmin();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('user-search').addEventListener('input', renderUserBooks);
+        document.getElementById('user-filter-state').addEventListener('change', renderUserBooks);
+
+        document.getElementById('user-book-tbody').addEventListener('click', e => {
+          const btn = e.target.closest('.js-select-book');
+          if (!btn) return;
+          selectedBookUid = btn.dataset.uid;
+          renderBookDetail();
+          renderShelfMap();
+        });
+
+        document.getElementById('btn-confirm-zone').addEventListener('click', confirmScanZone);
+        document.getElementById('uid-scan-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const inp = document.getElementById('rfid-uid-input');
+          processBookScan(inp.value, { sourceType: 'HANDHELD_TEST', isSimulation: false });
+          inp.value = '';
+          inp.focus();
+        });
+        document.getElementById('btn-sim-shelf').addEventListener('click', runSimulatedShelfScan);
+        document.getElementById('btn-sim-robot').addEventListener('click', simulateRobotEvent);
+
+        document.getElementById('btn-save-gt').addEventListener('click', saveGroundTruth);
+        document.getElementById('exp-exclude-sim').addEventListener('change', renderExperimentComparison);
+
+        document.getElementById('btn-unlock-admin').addEventListener('click', unlockAdmin);
+        document.getElementById('admin-pin-input').addEventListener('keydown', e => {
+          if (e.key === 'Enter') unlockAdmin();
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', exportAllJson);
+        document.getElementById('import-json-input').addEventListener('change', importAllJson);
+        document.getElementById('btn-export-history-csv').addEventListener('click', exportHistoryCsv);
+        document.getElementById('btn-export-gt-csv').addEventListener('click', exportGroundTruthCsv);
+        document.getElementById('btn-restore-all').addEventListener('click', askRestoreAllData);
+
+        document.getElementById('btn-add-book').addEventListener('click', addBook);
+        document.getElementById('btn-add-zone').addEventListener('click', addZone);
+
+        document.getElementById('admin-book-tbody').addEventListener('click', e => {
+          const btn = e.target.closest('.js-del-book');
+          if (btn) deleteBook(btn.dataset.uid);
+        });
+
+        document.getElementById('admin-zone-tbody').addEventListener('click', e => {
+          const btn = e.target.closest('.js-del-zone');
+          if (btn) deleteZone(btn.dataset.zone);
+        });
+
+        document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+          const fn = pendingModalAction;
+          closeModal();
+          if (typeof fn === 'function') fn();
+        });
+      }
+
+      loadData();
+      bindEvents();
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
